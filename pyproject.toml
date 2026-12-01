@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "soledge"
+version = "0.1.0"
+description = "Unified Solana Perpetuals & Paradigm pm-AMM Prediction Market Terminal: Gaussian invariant pricer, Dynamic LVR simulator, Black-Scholes Perps delta-hedger, and Commitment Vault bootstrapper."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "Nguyen Hong Quan (Quankzx)"}]
+keywords = ["solana", "perps", "prediction-markets", "pm-amm", "lvr", "defi", "delta-hedge"]
+
+[project.scripts]
+soledge = "soledge.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["soledge*"]

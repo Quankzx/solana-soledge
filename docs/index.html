@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolEdge — Solana Perps &amp; Paradigm pm-AMM Prediction Market Terminal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">SE</div>
+      <div>
+        <h1>SolEdge <span style="color:var(--sol-green); font-weight:500;">Solana Perps × pm-AMM</span></h1>
+        <div class="brand-sub">Paradigm Gaussian pm-AMM Pricer · Dynamic LVR Simulator · Perps Binary Delta-Hedger</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <span id="mode-badge" class="pill purple">● Connecting Solana Telemetry...</span>
+      <a class="btn" href="https://github.com/Quankzx/solana-soledge" target="_blank" rel="noopener">GitHub Repo (MIT)</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h2>Bridge Solana Perpetuals &amp; Gaussian pm-AMM Prediction Markets in One Risk Terminal</h2>
+        <p>
+          Price outcome tokens on the exact Paradigm Gaussian <code>pm-AMM</code> invariant (verified live on Solana Devnet program <code>EvWE8L...75yV</code>), compare LP LVR bleed against CPMM/LMSR, and delta-hedge binary price markets using live Solana Perpetuals mark &amp; funding rates.
+        </p>
+      </div>
+      <button class="btn primary" id="btn-refresh">↻ Refresh Live Telemetry</button>
+    </section>
+
+    <section id="net-kpis" class="kpi-grid"></section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="pmamm">1. Gaussian pm-AMM Swap &amp; LVR Lab</button>
+      <button class="tab-btn" data-tab="hedge">2. Perps ↔ Prediction Delta-Hedger</button>
+      <button class="tab-btn" data-tab="perps">3. Live Perps Telemetry &amp; Commitment Vault</button>
+    </nav>
+
+    <!-- TAB 1: GAUSSIAN PM-AMM & LVR -->
+    <section id="tab-pmamm" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Paradigm Gaussian pm-AMM Outcome Swap Pricer</h3>
+            <button class="btn primary" id="btn-quote">Quote Swap</button>
+          </div>
+          <div class="controls">
+            <div class="ctrl"><label>Opening YES Prob (0.05–0.95)</label><input id="q-prob" type="number" value="0.55" min="0.05" max="0.95" step="0.05" /></div>
+            <div class="ctrl"><label>Base Liquidity L₀</label><input id="q-L0" type="number" value="25000" min="1000" step="1000" /></div>
+            <div class="ctrl"><label>Trade Input (USDC)</label><input id="q-usdc" type="number" value="500" min="10" step="50" /></div>
+            <div class="ctrl"><label>Side</label><select id="q-side"><option value="YES">Buy YES</option><option value="NO">Buy NO</option></select></div>
+            <div class="ctrl"><label>Time Elapsed (t/T)</label><input id="q-elapsed" type="number" value="0.25" min="0" max="0.95" step="0.05" /></div>
+            <div class="ctrl"><label>Liquidity Curve</label><select id="q-dyn"><option value="true">Dynamic Lₜ = L₀√(1-t/T)</option><option value="false">Static L₀</option></select></div>
+          </div>
+          <div id="quote-kpis" class="kpi-grid"></div>
+          <div style="font-size:12px; color:var(--muted); font-family:var(--mono); background:#070915; border:1px solid var(--border); border-radius:8px; padding:10px;">
+            Invariant: (y - x)·Φ((y - x)/L) + L·φ((y - x)/L) - y = 0 · Residual: <span id="q-res" style="color:var(--sol-green);">0.0e+00</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>LP Loss-Versus-Rebalancing (LVR) Bleed to Expiry</h3>
+            <button class="btn primary" id="btn-lvr">Re-Run LVR Sim</button>
+          </div>
+          <div id="lvr-kpis" class="kpi-grid"></div>
+          <div class="svg-wrap">
+            <svg id="lvr-svg" width="100%" height="235" viewBox="0 0 600 235" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PERPS <-> PREDICTION DELTA HEDGE -->
+    <section id="tab-hedge" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h3>Cross-Venue Solana Perps ↔ Binary Prediction Market Delta-Hedge Engine</h3>
+          <button class="btn primary" id="btn-hedge">Calculate Edge &amp; Perp Hedge</button>
+        </div>
+        <div class="controls">
+          <div class="ctrl"><label>Perp Underlying (Live Mark)</label><select id="h-asset"></select></div>
+          <div class="ctrl"><label>Spot / Mark Price ($)</label><input id="h-spot" type="number" step="0.01" value="72.35" /></div>
+          <div class="ctrl"><label>Prediction Strike ($K)</label><input id="h-strike" type="number" step="0.1" value="74.50" /></div>
+          <div class="ctrl"><label>Expiry (Hours)</label><input id="h-hours" type="number" value="24" min="1" max="720" /></div>
+          <div class="ctrl"><label>Implied Vol (% APR)</label><input id="h-vol" type="number" value="85" min="10" max="250" /></div>
+          <div class="ctrl"><label>pm-AMM YES Quote (0–1)</label><input id="h-pmprob" type="number" value="0.34" min="0.02" max="0.98" step="0.01" /></div>
+          <div class="ctrl"><label>Binary Notional (USDC)</label><input id="h-notional" type="number" value="1000" min="50" step="100" /></div>
+          <div class="ctrl"><label>Perp Leverage (x)</label><input id="h-lev" type="number" value="5" min="1" max="25" /></div>
+        </div>
+        <div id="hedge-signal" class="signal-banner">Calculating...</div>
+        <div id="hedge-kpis" class="kpi-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIVE PERPS & COMMITMENT VAULT -->
+    <section id="tab-perps" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>Live Perpetual Futures Mark, Basis &amp; Funding Rates</h3></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Market</th><th>Mark ($)</th><th>Index ($)</th><th>Basis</th><th>Funding APR</th></tr></thead>
+              <tbody id="perps-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>PREDICT Commitment Vault Pool Bootstrapper</h3>
+            <button class="btn primary" id="btn-vault">Bootstrap Pool</button>
+          </div>
+          <div class="controls">
+            <div class="ctrl"><label>Crowd YES Commit (USDC)</label><input id="v-yes" type="number" value="6500" min="100" step="500" /></div>
+            <div class="ctrl"><label>Crowd NO Commit (USDC)</label><input id="v-no" type="number" value="3500" min="100" step="500" /></div>
+          </div>
+          <div id="vault-kpis" class="kpi-grid"></div>
+          <div style="font-size:12.5px; color:var(--muted);">
+            Solves the prediction-market cold-start problem: crowd YES/NO deposits establish opening probability <code>p₀ = YES / (YES + NO)</code> and initialize exact Gaussian <code>pm-AMM</code> reserves <code>(x₀, y₀, L₀)</code> on Solana Devnet program <code>EvWE8LGzzyZRDASKLnLBy9qZRuL8iaJYiPf2mRZh75yV</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div><strong>SolEdge v0.1.0</strong> — Solana Foundation Online Hackathon: Perps &amp; Prediction Markets (Dec 1–8, 2026)</div>
+      <div>CLI: <code>python -m soledge.cli probe</code> · <code>quote-pmamm</code> · <code>compare-lvr</code> · <code>hedge</code> · <code>serve</code></div>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
